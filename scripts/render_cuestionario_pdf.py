@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Convierte cuestionario.md → cuestionario.pdf en workspaces/<slug>/
-Uso: python scripts/render_cuestionario_pdf.py --workspace workspaces/<slug> [--input cuestionario.md] [--output cuestionario.pdf]
+Uso: python scripts/render_cuestionario_pdf.py --workspace workspaces/<slug> [--input cuestionario.md] [--output cuestionario.pdf] [--both]
 Requiere: reportlab (pip install reportlab)
 """
 import argparse, pathlib, re
@@ -29,16 +29,14 @@ def md_to_pdf(md_path: pathlib.Path, pdf_path: pathlib.Path):
     mono = ParagraphStyle('Mono', parent=styles['Code'], fontSize=7, leading=8, textColor=colors.HexColor("#333333"))
 
     # escape para Paragraph
-    def esc(s): return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
+    def esc(s): return s.replace("&","&").replace("<","<").replace(">",">")
     def md_inline(s):
-        # **bold** -> <b>, *italic* handled simple
         s = esc(s)
         s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
         s = re.sub(r"\*(.+?)\*", r"<i>\1</i>", s)
         return s
 
     story = []
-    # Header
     story.append(Paragraph("Cuestionario EMI", title_style))
     story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor("#0b3d91")))
     story.append(Spacer(1, 4*mm))
@@ -49,7 +47,6 @@ def md_to_pdf(md_path: pathlib.Path, pdf_path: pathlib.Path):
     def flush_table():
         nonlocal table_rows, in_table
         if table_rows:
-            # header row bold
             t = Table(table_rows, colWidths=[55*mm, 15*mm, 55*mm])
             t.setStyle(TableStyle([
                 ('BACKGROUND', (0,0), (-1,0), colors.HexColor("#eaf0fa")),
@@ -70,7 +67,6 @@ def md_to_pdf(md_path: pathlib.Path, pdf_path: pathlib.Path):
     for raw in lines:
         line = raw.rstrip()
         if not line:
-            # flush table on blank
             if in_table:
                 flush_table()
             story.append(Spacer(1, 1*mm))
@@ -86,12 +82,9 @@ def md_to_pdf(md_path: pathlib.Path, pdf_path: pathlib.Path):
             if in_table: flush_table()
             story.append(Paragraph(md_inline(line[4:].strip()), h3))
         elif line.startswith("|"):
-            # tabla markdown
             cells = [c.strip() for c in line.strip("|").split("|")]
-            # skip separator row |---|---|
             if all(re.match(r"^[-:]+$", c) for c in cells):
                 continue
-            # convert cells markdown inline
             cells = [Paragraph(md_inline(c), small) for c in cells]
             if not in_table:
                 in_table = True
@@ -108,7 +101,6 @@ def md_to_pdf(md_path: pathlib.Path, pdf_path: pathlib.Path):
             story.append(Spacer(1, 2*mm))
         else:
             if in_table: flush_table()
-            # detect bold prefix like **Enunciado:**
             story.append(Paragraph(md_inline(line), normal if not line.startswith("**") else small))
 
     if in_table:
@@ -131,6 +123,7 @@ if __name__ == "__main__":
     p.add_argument("--workspace", required=True)
     p.add_argument("--input", default=None, help="ruta md (default workspaces/<slug>/cuestionario.md)")
     p.add_argument("--output", default=None, help="ruta pdf (default workspaces/<slug>/cuestionario.pdf)")
+    p.add_argument("--both", action="store_true", help="genera también cuestionario-formal.pdf si existe cuestionario-formal.md")
     args = p.parse_args()
     ws = pathlib.Path(args.workspace)
     md = pathlib.Path(args.input) if args.input else ws / "cuestionario.md"
@@ -139,3 +132,10 @@ if __name__ == "__main__":
         print(f"⛔ no existe {md} — genera primero con render_cuestionario_md.py")
         raise SystemExit(1)
     md_to_pdf(md, pdf)
+    if args.both:
+        formal_md = ws / "cuestionario-formal.md"
+        formal_pdf = ws / "cuestionario-formal.pdf"
+        if formal_md.exists():
+            md_to_pdf(formal_md, formal_pdf)
+        else:
+            print(f"[render_pdf] No existe {formal_md}, saltando formal")
