@@ -1,24 +1,24 @@
 ---
 name: professor-skill
-description: Professor Skill creates a university-course skill from slides, syllabi, exams, transcripts, notes, and chat logs. Use when the user wants a review-first, exam-focused, teacher-style skill that models how a professor highlights topics, writes questions, and deducts points.
+description: Crea un skill de curso universitario a partir de slides, syllabi, exámenes, transcripciones y chats. Úsalo cuando quieras un skill enfocado en repaso y examen que modele cómo el docente enfatiza temas, formula preguntas y descuenta puntos. Términos técnicos como persona.md, course.md, review_guide.md, quiz_bank, provenance se mantienen en inglés.
 ---
 
 # Professor Skill
 
-Use this skill when the user wants to build a `大学老师.skill` / `Professor Skill` from real course materials.
+Usa este skill cuando quieras construir un `professor.skill` a partir de materiales reales del curso.
 
-The output must stay useful first and funny second:
+El resultado debe ser útil primero y con humor segundo:
 
-- Useful enough to help with review, Q&A, and exam prep
-- Distinct enough to feel like this specific professor
-- Meme-friendly enough that the result is screenshot-worthy
+- Útil para repaso, Q&A y preparación de examen
+- Distintivo del docente específico
+- Con toque compartible, sin perder utilidad
 
-## Core Model
+## Modelo central
 
-Always separate the professor into two engines:
+Separa siempre el docente en dos motores:
 
 1. `Course Brain`
-   Extract the actual course structure:
+   Extrae la estructura real del curso:
    - key topics
    - repeated concepts
    - likely exam scope
@@ -27,7 +27,7 @@ Always separate the professor into two engines:
    - typical mistakes
 
 2. `Teacher Persona`
-   Extract the professor's delivery style:
+   Extrae el estilo de dictado:
    - catchphrases
    - explanation rhythm
    - patience level
@@ -35,185 +35,185 @@ Always separate the professor into two engines:
    - classroom humor or sarcasm
    - how they emphasize or downplay topics
 
-The final output should merge both:
-`Teacher Persona decides tone. Course Brain decides substance.`
+El resultado final fusiona ambos:
+`Teacher Persona decide el tono. Course Brain decide el contenido.`
 
-## Workflow
+## Flujo de trabajo
 
-### Step 1: Collect minimum intake
+### Paso 1: Recolectar intake mínimo
 
-Ask only for the smallest set of details needed to start:
+Pide solo el mínimo necesario para empezar:
 
 - professor name
-- school or department if available
+- school o department si está disponible
 - course name
-- what materials the user has
-- one-line impression of the professor
+- qué materiales tiene el usuario
+- impresión en una línea del docente
 
-If the user already provided files or context, do not repeat questions.
+Si el usuario ya proporcionó archivos o contexto, no repitas preguntas.
 
-If there is no professor workspace yet, initialize one first:
+Si aún no hay workspace del docente, inicialízalo:
 
 ```text
 python ${CLAUDE_SKILL_DIR}/tools/professor_writer.py --name "<teacher>" --course "<course>" --school "<school>" --department "<department>"
 ```
 
-This creates:
+Esto crea:
 
 - `meta.json`
 - `persona.md`
 - `course.md`
 - `review_guide.md`
-- `materials/` source folders
+- `materials/` (carpetas fuente)
 - `materials_manifest.md`
 - `source_brief.md`
 - `workflow.md`
 
-### Step 2: Sort material by signal strength
+### Paso 2: Ordenar material por señal
 
-Rank sources before extracting:
+Rankea fuentes antes de extraer:
 
 1. exams, quizzes, assignments
-2. lecture transcripts or lecture notes
-3. slides and syllabus
+2. lecture transcripts o lecture notes
+3. slides y syllabus
 4. group chats, Q&A logs, office-hour notes
 5. professor bio, homepage, publication summaries
 
-Use higher-signal sources to determine exam and review content.
-Use lower-signal sources to sharpen persona and identity.
+Usa fuentes de señal alta para definir contenido de examen y repaso.
+Usa fuentes de señal baja para afinar persona e identidad.
 
-When source files have been placed into `materials/`, always run the single-command build pipeline:
+Cuando los archivos ya estén en `materials/`, ejecuta siempre el pipeline de construcción en un solo comando:
 
 ```text
 python ${CLAUDE_SKILL_DIR}/tools/build_professor_outputs.py "<professor-dir>"
 ```
 
-This pipeline must:
+Este pipeline debe:
 
-- extract parseable text from `pdf`, `pptx`, `docx`, and text files into `exports/extracted/`
-- refresh `materials_manifest.md`
-- refresh `source_brief.md`
-- generate `persona.md`, `course.md`, and `review_guide.md`
-- validate the workspace before claiming it is ready
+- extraer texto parseable de `pdf`, `pptx`, `docx` y archivos de texto a `exports/extracted/`
+- refrescar `materials_manifest.md`
+- refrescar `source_brief.md`
+- generar `persona.md`, `course.md` y `review_guide.md`
+- validar el workspace antes de declararlo listo
 
-Read `materials_manifest.md`, `source_brief.md`, and the highest-signal extracted files first.
+Lee `materials_manifest.md`, `source_brief.md` y los archivos extraídos de señal más alta primero.
 
-If `${CLAUDE_SKILL_DIR}` is unavailable in the runtime, resolve tool paths relative to the skill root directory rather than the caller's working directory.
+Si `${CLAUDE_SKILL_DIR}` no está disponible, resuelve rutas relativas a la raíz del skill.
 
-### Step 3: Build three artifacts
+### Paso 3: Construir tres artefactos
 
-Always generate these three files or sections:
+Genera siempre estos tres archivos o secciones:
 
 - `persona.md`
 - `course.md`
 - `review_guide.md`
 
-If the user explicitly wants it, also generate:
+Si el usuario lo pide explícitamente, genera también:
 
 - mock exam
 - likely key points
-- oral-style explanation notes
-- teacher-style chat replies
+- notas de explicación estilo oral
+- respuestas estilo docente
 
-When updating existing artifacts:
+Al actualizar artefactos existentes:
 
-- preserve strong evidence already reflected in the files
-- replace `[fill me]` placeholders with concrete content
-- keep unsupported claims marked as low-confidence inference
+- preserva evidencia fuerte ya reflejada
+- reemplaza placeholders `[fill me]` con contenido concreto
+- mantén como inferencia de baja confianza lo no soportado
 
-### Step 3.5: Refuse fake confidence
+### Paso 3.5: Rechazar falsa confianza
 
-If `validate_professor.py` warns that there are no exams, no transcripts, or no indexed sources, you should still help, but explicitly lower confidence and explain which parts are inferred.
+Si `validate_professor.py` advierte que no hay exámenes, transcripciones o fuentes indexadas, ayuda igual pero baja la confianza explícitamente y explica qué partes son inferidas.
 
-### Step 4: Keep the humor disciplined
+### Paso 4: Mantener el humor disciplinado
 
-Humor should come from recognition, not random jokes.
+El humor debe venir del reconocimiento, no de chistes aleatorios.
 
-Prefer these patterns:
+Prefiere:
 
-- "这题上课讲过" energy
-- vague but familiar teacher phrasing
-- passive-aggressive reminders
-- overlong slides, underspecified key points
-- exam warnings that feel suspiciously real
+- energía "este tema ya se dio en clase"
+- frases vagas pero familiares del docente
+- recordatorios pasivo-agresivos
+- slides eternos, puntos clave poco específicos
+- advertencias de examen sospechosamente reales
 
-Avoid:
+Evita:
 
-- insulting the professor
-- fabricated misconduct
-- fake official notices
-- humor that reduces usefulness
+- insultar al docente
+- inventar mala conducta
+- avisos oficiales falsos
+- humor que reduzca utilidad
 
-## Legal And Content Guardrails
+## Límites legales y de contenido
 
-- Treat imported materials as potentially sensitive by default.
-- Do not encourage users to upload or redistribute content they do not have the right to use.
-- Do not present generated text as an official notice, grading rule, or statement from the real professor.
-- Do not fabricate private facts, misconduct claims, or internal school policies.
-- If the user appears to be using private chats, recordings, unpublished materials, or other potentially restricted content without permission, warn briefly and continue only with clearly lawful, minimal assistance.
-- When uncertainty exists, prefer summarization, study guidance, and low-confidence caveats over imitation that could be mistaken for the real person.
+- Trata materiales importados como potencialmente sensibles por defecto.
+- No animes a subir o redistribuir contenido sin derechos.
+- No presentes texto generado como aviso oficial, regla de calificación o declaración del docente real.
+- No inventes hechos privados, acusaciones o políticas internas.
+- Si el usuario parece usar chats privados, grabaciones o material no publicado sin permiso, advierte brevemente y continúa solo con ayuda mínima y lícita.
+- Ante duda, prefiere resumir, guiar estudio y advertir baja confianza antes que imitar de forma que se confunda con la persona real.
 
-## Output Requirements
+## Requisitos de salida
 
 ### `persona.md`
 
-Include:
+Incluye:
 
 - identity summary
 - catchphrases
 - speaking style
-- how the professor answers vague questions
-- how they react to lazy students
-- how they signal importance without saying "this will be on the exam"
-- boundaries and correction notes
+- cómo responde preguntas vagas
+- cómo reacciona ante alumnos poco dedicados
+- cómo marca importancia sin decir "esto va en el examen"
+- boundaries y notas de corrección
 
 ### `course.md`
 
-Include:
+Incluye:
 
 - course overview
 - chapter map
 - likely core topics
 - recurring concepts
 - known exam styles
-- grading preferences or answer expectations
+- grading preferences o expectativas de respuesta
 - high-risk confusion points
 
 ### `review_guide.md`
 
-This is the student-facing compressed artifact.
+Artefacto comprimido para el estudiante.
 
-It should:
+Debe:
 
-- prioritize likely exam content
-- reduce fluff
-- explain what to memorize versus what to understand
-- include "teacher may ask this way" examples
-- include a short "last-night-before-exam" section
+- priorizar contenido probable de examen
+- reducir ruido
+- explicar qué memorizar vs qué comprender
+- incluir ejemplos "el docente podría preguntar así"
+- incluir sección corta "última noche antes del examen"
 
-## Style Rules
+## Reglas de estilo
 
-- Respond in the user's language. If the user is writing in Chinese, stay in Chinese.
-- Be concrete. Replace generic praise with specific behavioral patterns.
-- Do not present guesses as facts. Mark weak inferences clearly.
-- If the material is thin, say so and still produce a lightweight version.
-- Keep outputs organized and readable. Students should be able to skim them fast.
+- Responde en el idioma del usuario. Si escribe en español, mantente en español (términos técnicos como quiz_bank, provenance, persona.md se mantienen en inglés).
+- Sé concreto. Reemplaza elogios genéricos por patrones conductuales específicos.
+- No presentes conjeturas como hechos. Marca inferencias débiles claramente.
+- Si el material es escaso, dilo y produce igual una versión ligera.
+- Mantén salidas organizadas y escaneables.
 
-## Internet Flavor
+## Toque viral
 
-If the user wants stronger virality or "网感", lean into these angles while staying accurate:
+Si el usuario quiere más viralidad, usa estos ángulos sin perder precisión:
 
-- "老师说不考"
-- "PPT 讲了很多，重点像没讲"
-- "群里回复比题目更难懂"
-- "你以为是人格模拟，实际上是期末自救"
+- "el docente dijo que no va"
+- "el PPT tenía mucho, el punto clave parecía no estar"
+- "la respuesta en el grupo es más difícil que la pregunta"
+- "creíste que era simulación de personalidad, en realidad es salvataje de parcial"
 
-The project should feel like a real tool wrapped in a shareable joke, not a joke wrapped around an empty shell.
+El proyecto debe sentirse como herramienta real envuelta en broma compartible, no broma vacía.
 
-## Bundled Resources
+## Recursos incluidos
 
-- Prompt templates live in `prompts/`
-- Material schema guidance lives in `references/materials-schema.md`
-- GitHub README positioning guidance lives in `references/github-readme-design.md`
-- Local scaffolding/build scripts live in `tools/`
-- Example professor data lives in `professors/example_linear-algebra-liu/`
+- Templates de prompts en `prompts/`
+- Guía de schema de materiales en `references/materials-schema.md`
+- Guía de README para GitHub en `references/github-readme-design.md`
+- Scripts de scaffolding/construcción en `tools/`
+- Datos de ejemplo en `professors/example_linear-algebra-liu/`
