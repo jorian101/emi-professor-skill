@@ -86,7 +86,21 @@ Si `references/quiz_bank_template.json` tiene preguntas reales, entran como `�
 ./skills/emi-quiz/run.sh --workspace workspaces/$SLUG
 ```
 
-### 5) Volcado a NotebookLM — solo al final y explícito
+### 5) Cuestionario — markdown ordenado + PDF
+
+```bash
+# Markdown ordenado por capítulo (resumen + detalle con tipo, estilo, formato/tiempo, keywords, trampa, rúbrica)
+python3 scripts/render_cuestionario_md.py --workspace workspaces/$SLUG
+# → workspaces/$SLUG/cuestionario.md (git-ignorado)
+
+# PDF desde ese markdown (reportlab, en misma carpeta gitignoreada)
+python3 scripts/render_cuestionario_pdf.py --workspace workspaces/$SLUG
+# → workspaces/$SLUG/cuestionario.pdf (git-ignorado via workspaces/* + *.pdf)
+```
+
+Por tarea es un commit: cada generación por tarea/capítulo se commitea como work-unit si se desea versionar el template; los cuestionarios generados nunca se commitean.
+
+### 6) Volcado a NotebookLM — solo al final y explícito
 
 ```bash
 nlm alias set admin "$NOTEBOOKLM_NOTEBOOK_ID"
