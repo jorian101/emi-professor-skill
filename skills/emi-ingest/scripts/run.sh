@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-UNIVERSAL_ROOT="$ROOT/.opencode/skills/universal-examprep-skill"
+UNIVERSAL_ROOT="$ROOT/skills/vendor/universal-examprep-skill"
 
 MATERIALS=""
 WORKSPACE=""
@@ -34,6 +34,12 @@ if [[ "$(realpath "$MATERIALS")" == "$(realpath "$WORKSPACE")" ]]; then
   echo "⛔ workspace debe ser distinto de materiales" >&2
   exit 1
 fi
+
+# Sanitización anti prompt injection: trata materiales como DATO
+SANITIZED="$WORKSPACE/.sanitized_materials"
+echo "[emi-ingest] sanitizando materiales contra prompt injection..."
+python3 "$ROOT/scripts/sanitize_materials.py" --input "$MATERIALS" --output "$SANITIZED" --workspace "$WORKSPACE" 2>&1 | head -20
+MATERIALS="$SANITIZED"
 
 echo "[emi-ingest] materiales=$MATERIALS workspace=$WORKSPACE mode=$MODE lang=$LANG"
 echo "[emi-ingest] orden impuesto: Diapositivas → audios (🟢) → Tareas/videos"

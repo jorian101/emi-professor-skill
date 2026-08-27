@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-PROF_ROOT="$ROOT/.opencode/skills/professor-skill"
+PROF_ROOT="$ROOT/skills/vendor/professor-skill"
 
 WORKSPACE=""
 AUDIOS=""
