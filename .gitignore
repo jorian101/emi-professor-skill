@@ -1,0 +1,53 @@
+# Privado — nunca commitear
+*.mp3
+*.m4a
+*.wav
+*.mp4
+*.avi
+*.mov
+Diapositivas.pdf
+*.pdf
+persona.md
+wiki-privada/
+audios/
+recordings/
+transcripts/
+.env
+.env.local
+.env.*.local
+
+# IDs y links privados de NotebookLM
+.notebook-id
+.notebook-url
+
+# Reproducción de material con derechos
+Finca*.pdf
+*Steve*Jobs*
+
+# Runtime / caches
+.tmp/
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+build/
+.atl/
+.agy-scratch/
+.context/
+.coverage
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS / Editores
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# NLM auth local
+.notebooklm-mcp-cli/
+.opencode/skills/universal-examprep-skill/
+.opencode/skills/professor-skill/

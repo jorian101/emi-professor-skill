@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -uo pipefail
+PATTERNS=(
+  "notebook\.google\.com/notebook"
+  "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+)
+mapfile -t STAGED < <(git diff --cached --name-only --diff-filter=ACM 2>/dev/null || true)
+[[ ${#STAGED[@]} -eq 0 ]] && exit 0
+FOUND=0
+for f in "${STAGED[@]}"; do
+  [[ -z "$f" ]] && continue
+  [[ "$f" == ".env.example" ]] && continue
+  [[ "$f" == ".husky/pre-commit" ]] && continue
+  ADDED=$(git diff --cached -- "$f" 2>/dev/null | grep -E "^\+[^+]" || true)
+  [[ -z "$ADDED" ]] && continue
+  for pat in "${PATTERNS[@]}"; do
+    if echo "$ADDED" | grep -qE "$pat"; then
+      echo "⛔ Bloqueado: $f contiene posible ID/link privado ($pat)" >&2
+      FOUND=1
+    fi
+  done
+  if echo "$ADDED" | grep -qE "jaam200402|jaliagam"; then
+    echo "⛔ Bloqueado: $f contiene email personal" >&2
+    FOUND=1
+  fi
+done
+[[ $FOUND -eq 1 ]] && exit 1
+exit 0

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "q-001",
+    "tipo_pregunta": "seleccion",
+    "enunciado": "Ejemplo: ¿Qué define la misión según el marco visto en clase (caso SpaceX vs Gargamel)?",
+    "opciones": ["A) ...", "B) ...", "C) ...", "D) ..."],
+    "respuesta": "B",
+    "provenance": "🟡",
+    "fuente": "vision.mp3 @ 00:00",
+    "estilo": "analogía docente",
+    "capitulo": "Misión/Visión"
+  },
+  {
+    "id": "q-002",
+    "tipo_pregunta": "analisis",
+    "enunciado": "Ejemplo: Analiza el caso de los dos hornos de la panadería para explicar redundancia y alta disponibilidad.",
+    "opciones": null,
+    "respuesta": "Respuesta modelo breve...",
+    "provenance": "🟡",
+    "fuente": "indicadores.mp3 @ 00:00",
+    "estilo": "analogía marraqueta/hornos",
+    "capitulo": "Alta disponibilidad"
+  },
+  {
+    "id": "q-003",
+    "tipo_pregunta": "abierta",
+    "enunciado": "Ejemplo: Explica con tus palabras qué es la línea base y para qué sirve en métricas.",
+    "opciones": null,
+    "respuesta": "Respuesta modelo...",
+    "provenance": "🟢",
+    "fuente": "Diapositivas.pdf p.12 + segunda clase adm.mp3 @ 10:00",
+    "estilo": "definición formal",
+    "capitulo": "Métricas e Indicadores"
+  }
+]
