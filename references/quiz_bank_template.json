@@ -8,7 +8,17 @@
     "provenance": "🟡",
     "fuente": "vision.mp3 @ 00:00",
     "estilo": "analogía docente",
-    "capitulo": "Misión/Visión"
+    "capitulo": "Misión/Visión",
+    "chapter": "ch01",
+    "keywords": ["misión", "visión"],
+    "difficulty": 2,
+    "difficulty_reason": "distinguir misión (verbos) vs visión (estado futuro)",
+    "source_type": "lecture_quiz",
+    "formato": "cuarto_hoja",
+    "tiempo_estimado": "20s",
+    "knowledge_points": ["misión", "visión"],
+    "common_mistake": "confundir misión con visión",
+    "grading_rubric": "requiere verbos de acción para misión"
   },
   {
     "id": "q-002",
@@ -19,7 +29,17 @@
     "provenance": "🟡",
     "fuente": "indicadores.mp3 @ 00:00",
     "estilo": "analogía marraqueta/hornos",
-    "capitulo": "Alta disponibilidad"
+    "capitulo": "Alta disponibilidad",
+    "chapter": "ch02",
+    "keywords": ["redundancia", "alta disponibilidad", "contingencia"],
+    "difficulty": 4,
+    "difficulty_reason": "requiere transposición panadería → servidores/RIP/OSPF",
+    "source_type": "homework",
+    "formato": "tarea_grupal",
+    "tiempo_estimado": "15m",
+    "knowledge_points": ["redundancia", "riesgo", "disponibilidad"],
+    "common_mistake": "pensar que dos hornos es desperdicio, no redundancia",
+    "grading_rubric": "vincular costo vs criticidad"
   },
   {
     "id": "q-003",
@@ -30,6 +50,16 @@
     "provenance": "🟢",
     "fuente": "Diapositivas.pdf p.12 + segunda clase adm.mp3 @ 10:00",
     "estilo": "definición formal",
-    "capitulo": "Métricas e Indicadores"
+    "capitulo": "Métricas e Indicadores",
+    "chapter": "ch03",
+    "keywords": ["línea base", "métrica", "indicador", "KPI"],
+    "difficulty": 3,
+    "difficulty_reason": "diferenciar métrica cruda vs indicador cruzado (ej. COVID)",
+    "source_type": "lecture_quiz",
+    "formato": "cuarto_hoja",
+    "tiempo_estimado": "2m",
+    "knowledge_points": ["métrica", "indicador", "línea base"],
+    "common_mistake": "dar métrica como si fuera KPI",
+    "grading_rubric": "exigir cruce de variables relativas"
   }
 ]
