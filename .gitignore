@@ -51,3 +51,6 @@ build/
 .notebooklm-mcp-cli/
 .opencode/skills/universal-examprep-skill/
 .opencode/skills/professor-skill/
+workspaces/*
+!workspaces/.gitkeep
+
