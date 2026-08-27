@@ -27,7 +27,7 @@ def render(workspace: pathlib.Path, output: pathlib.Path):
     out = []
     out.append(f"# Cuestionario — {workspace.name}")
     out.append("")
-    out.append(f"> Generado: {now} | Workspace: `{workspace}` | Total: {len(data)} preguntas")
+    out.append(f"> Generado: {now} | Workspace: `{workspace.name}` | Total: {len(data)} preguntas")
     out.append("")
     out.append("Leyenda: 🟢 verificado (de tus materiales) · 🟡 inferido por IA · ⚠️ sin fuente oficial")
     out.append("")
